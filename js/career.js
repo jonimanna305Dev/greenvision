@@ -1,6 +1,4 @@
-
-document.addEventListener("DOMContentLoaded", () => {
-
+function initJobDetailsModal() {
     const modal = document.getElementById("jobDetailsModal");
     const panel = document.getElementById("jobModalPanel");
 
@@ -13,9 +11,7 @@ document.addEventListener("DOMContentLoaded", () => {
     let previousFocus = null;
     let previousOverflow = "";
 
-    //  OPEN MODAL 
     function openModal() {
-
         previousFocus = document.activeElement;
         previousOverflow = document.body.style.overflow;
 
@@ -24,7 +20,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
         document.body.style.overflow = "hidden";
 
-        // Restart Animate.css animation
         panel.classList.remove("animate__fadeInUp");
         void panel.offsetWidth;
         panel.classList.add("animate__fadeInUp");
@@ -32,77 +27,82 @@ document.addEventListener("DOMContentLoaded", () => {
         closeButton.focus();
     }
 
-    //  CLOSE MODAL 
     function closeModal() {
-
         modal.classList.remove("flex");
         modal.classList.add("hidden");
 
         document.body.style.overflow = previousOverflow;
 
-        if (previousFocus) {
+        if (previousFocus && typeof previousFocus.focus === "function") {
             previousFocus.focus();
         }
+        previousFocus = null;
     }
 
-    //  BUTTON EVENTS 
-    viewButton.addEventListener("click", openModal);
+    if (!viewButton.dataset.modalBound) {
+        viewButton.dataset.modalBound = "true";
+        viewButton.addEventListener("click", openModal);
+    }
 
-    closeButton.addEventListener("click", closeModal);
+    if (!closeButton.dataset.modalBound) {
+        closeButton.dataset.modalBound = "true";
+        closeButton.addEventListener("click", closeModal);
+    }
 
-    if (bottomClose) {
+    if (bottomClose && !bottomClose.dataset.modalBound) {
+        bottomClose.dataset.modalBound = "true";
         bottomClose.addEventListener("click", closeModal);
     }
 
-    //  OUTSIDE CLICK 
-    modal.addEventListener("click", (event) => {
-
-        if (event.target === modal) {
-            closeModal();
-        }
-
-    });
-
-    //  KEYBOARD CONTROL 
-    document.addEventListener("keydown", (event) => {
-
-        if (modal.classList.contains("hidden")) return;
-
-        if (event.key === "Escape") {
-            closeModal();
-            return;
-        }
-
-        // Keep focus inside modal
-        if (event.key === "Tab") {
-
-            const focusable = Array.from(
-                modal.querySelectorAll(
-                    'a[href], button:not([disabled]), ' +
-                    'input:not([disabled]), textarea:not([disabled]), ' +
-                    'select:not([disabled]), [tabindex]:not([tabindex="-1"])'
-                )
-            ).filter(element => element.getClientRects().length);
-
-            if (!focusable.length) return;
-
-            const first = focusable[0];
-            const last = focusable[focusable.length - 1];
-
-            if (event.shiftKey &&
-                document.activeElement === first) {
-
-                event.preventDefault();
-                last.focus();
-
-            } else if (!event.shiftKey &&
-                       document.activeElement === last) {
-
-                event.preventDefault();
-                first.focus();
+    if (!modal.dataset.backdropBound) {
+        modal.dataset.backdropBound = "true";
+        modal.addEventListener("click", (event) => {
+            if (event.target === modal) {
+                closeModal();
             }
-        }
+        });
+    }
 
-    });
+    if (!document.body.dataset.jobModalKeyBound) {
+        document.body.dataset.jobModalKeyBound = "true";
+        document.addEventListener("keydown", (event) => {
+            const activeModal = document.getElementById("jobDetailsModal");
+            if (!activeModal || activeModal.classList.contains("hidden")) return;
 
-});
+            if (event.key === "Escape") {
+                const closeBtn = document.getElementById("closeJobModal");
+                closeBtn?.click();
+                return;
+            }
+
+            if (event.key === "Tab") {
+                const focusable = Array.from(
+                    activeModal.querySelectorAll(
+                        'a[href], button:not([disabled]), ' +
+                        'input:not([disabled]), textarea:not([disabled]), ' +
+                        'select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+                    )
+                ).filter((element) => element.getClientRects().length);
+
+                if (!focusable.length) return;
+
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
+        });
+    }
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initJobDetailsModal);
+} else {
+    initJobDetailsModal();
+}

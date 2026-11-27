@@ -106,6 +106,7 @@ async function reloadPageScripts() {
         'js/services.js',
         'js/projects.js',
         'js/gallery.js',
+        'js/career.js',
         'js/client-slider.js'
     ];
 
